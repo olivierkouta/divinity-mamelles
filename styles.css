@@ -18,13 +18,22 @@
   -webkit-user-select: none;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 html, body {
   width: 100%;
-  height: 100%;
-  overflow: hidden;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
   background: var(--obsidian-solid);
   color: var(--text-main);
   font-family: var(--font-sans);
+}
+
+body.interior-open {
+  overflow: hidden;
 }
 
 #canvas-container {
@@ -39,12 +48,11 @@ html, body {
   cursor: grabbing;
 }
 
-/* Scène Extérieure Photoréaliste */
+/* Scène Extérieure Photoréaliste (Section 1 Hero) */
 #exterior-view {
-  position: fixed;
-  inset: 0;
+  position: relative;
   width: 100%;
-  height: 100%;
+  height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1181,4 +1189,184 @@ body.ui-hidden #room-banner,
 body.ui-hidden .psv-markers {
   opacity: 0 !important;
   pointer-events: none !important;
+}
+
+/* ============================================================
+   INDICATEUR SCROLL + SECTION 2 : GALERIE PHOTOS LUXE
+   ============================================================ */
+.scroll-cue {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 18;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: rgba(12, 11, 10, 0.72);
+  border: 1px solid rgba(216, 181, 124, 0.42);
+  color: var(--gold-light);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-decoration: none;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: all 0.25s ease;
+}
+
+.scroll-cue:hover {
+  background: rgba(216, 181, 124, 0.2);
+  border-color: var(--gold-light);
+  transform: translateX(-50%) translateY(-2px);
+}
+
+.scroll-arrow {
+  font-size: 13px;
+  animation: bounceDown 1.8s ease-in-out infinite;
+}
+
+@keyframes bounceDown {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+
+.gallery-section {
+  position: relative;
+  z-index: 10;
+  background: linear-gradient(180deg, #0c0b0a 0%, #14110f 45%, #0c0b0a 100%);
+  padding: 110px 6vw 120px;
+  border-top: 1px solid rgba(216, 181, 124, 0.16);
+}
+
+.gallery-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.gallery-header {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 64px;
+}
+
+.gallery-kicker {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 14px;
+}
+
+.gallery-title {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 4.8vw, 62px);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--text-main);
+  line-height: 1.08;
+  margin-bottom: 18px;
+}
+
+.gallery-desc {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
+.gallery-card {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(216, 181, 124, 0.22);
+  background: #141210;
+  aspect-ratio: 16 / 10;
+  cursor: pointer;
+}
+
+.gallery-card-wide {
+  grid-column: 1 / -1;
+  aspect-ratio: 21 / 9;
+}
+
+.gallery-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gallery-card:hover img {
+  transform: scale(1.05);
+}
+
+.gallery-card-overlay {
+  position: absolute;
+  inset: 0;
+  padding: 28px 30px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  background: linear-gradient(180deg, rgba(12, 11, 10, 0) 40%, rgba(12, 11, 10, 0.86) 100%);
+}
+
+.gallery-card-num {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+
+.gallery-card-overlay h3 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  color: #fff;
+  line-height: 1.1;
+}
+
+.gallery-card-overlay p {
+  font-size: 13px;
+  color: rgba(248, 245, 239, 0.74);
+  margin-top: 4px;
+}
+
+.gallery-card-cta {
+  flex-shrink: 0;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(12, 11, 10, 0.75);
+  border: 1px solid rgba(216, 181, 124, 0.5);
+  color: var(--gold-light);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  backdrop-filter: blur(10px);
+  transition: all 0.25s ease;
+}
+
+.gallery-card:hover .gallery-card-cta {
+  background: var(--gold);
+  color: #0c0b0a;
+  border-color: var(--gold);
+}
+
+@media (max-width: 768px) {
+  .gallery-section { padding: 72px 18px 88px; }
+  .gallery-grid { grid-template-columns: 1fr; gap: 16px; }
+  .gallery-card-wide { aspect-ratio: 16 / 10; }
+  .gallery-card-overlay { padding: 18px; }
+  .gallery-card-overlay h3 { font-size: 22px; }
 }

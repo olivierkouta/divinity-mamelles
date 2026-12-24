@@ -11,7 +11,7 @@
   <!-- Photo Sphere Viewer v5 + Markers Plugin CSS -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.11.4/index.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.11.4/index.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=15" />
+  <link rel="stylesheet" href="./styles.css?v=16" />
 
   <script type="importmap">
     {
@@ -80,7 +80,90 @@
       </div>
       <div class="tooltip-cta">Cliquez pour visiter en 360° →</div>
     </div>
+
+    <!-- Indicateur discret pour scroller vers la Galerie -->
+    <a href="#section-gallery" id="scroll-cue" class="scroll-cue hidden">
+      <span>DÉCOUVRIR L'INTÉRIEUR</span>
+      <span class="scroll-arrow">↓</span>
+    </a>
   </div>
+
+  <!-- ============================================================
+       SECTION 2 : GALERIE PHOTOS DE L'APPARTEMENT 9A
+       ============================================================ -->
+  <section id="section-gallery" class="gallery-section">
+    <div class="gallery-inner">
+      <div class="gallery-header">
+        <div class="gallery-kicker">APPARTEMENT 9A · DISPONIBLE · 205 M²</div>
+        <h2 class="gallery-title">L'Art de Vivre Face à l'Océan</h2>
+        <p class="gallery-desc">
+          Trois suites lumineuses, travertin clair, noyer sombre, cuisine en marbre noir veiné et terrasses panoramiques ouvertes sur l'Atlantique et le Phare des Mamelles.
+        </p>
+      </div>
+
+      <div class="gallery-grid">
+        <article class="gallery-card gallery-card-wide" data-open-room="salon">
+          <img src="./assets/gallery/salon.png" alt="Grand Salon DIVINITY" loading="lazy" />
+          <div class="gallery-card-overlay">
+            <div>
+              <span class="gallery-card-num">01</span>
+              <h3>Grand Salon / Séjour</h3>
+              <p>Baies vitrées panoramiques · Vue Océan & Phare</p>
+            </div>
+            <span class="gallery-card-cta">Explorer en 360° →</span>
+          </div>
+        </article>
+
+        <article class="gallery-card" data-open-room="balcon_principal">
+          <img src="./assets/gallery/balcon.png" alt="Balcon Principal DIVINITY" loading="lazy" />
+          <div class="gallery-card-overlay">
+            <div>
+              <span class="gallery-card-num">02</span>
+              <h3>Terrasse Panoramique</h3>
+              <p>Deck teck · Salle à manger extérieure</p>
+            </div>
+            <span class="gallery-card-cta">360° →</span>
+          </div>
+        </article>
+
+        <article class="gallery-card" data-open-room="cuisine">
+          <img src="./assets/gallery/cuisine.png" alt="Cuisine Ouverte DIVINITY" loading="lazy" />
+          <div class="gallery-card-overlay">
+            <div>
+              <span class="gallery-card-num">03</span>
+              <h3>Cuisine Ouverte</h3>
+              <p>Îlot central marbre noir & menuiserie noyer</p>
+            </div>
+            <span class="gallery-card-cta">360° →</span>
+          </div>
+        </article>
+
+        <article class="gallery-card" data-open-room="suite_parentale">
+          <img src="./assets/gallery/suite.png" alt="Suite Parentale DIVINITY" loading="lazy" />
+          <div class="gallery-card-overlay">
+            <div>
+              <span class="gallery-card-num">04</span>
+              <h3>Suite Parentale</h3>
+              <p>Dressing sur mesure · Balcon privé vue mer</p>
+            </div>
+            <span class="gallery-card-cta">360° →</span>
+          </div>
+        </article>
+
+        <article class="gallery-card" data-open-room="sdb_master">
+          <img src="./assets/gallery/sdb.png" alt="Salle de Bain Master DIVINITY" loading="lazy" />
+          <div class="gallery-card-overlay">
+            <div>
+              <span class="gallery-card-num">05</span>
+              <h3>Salle de Bain Master</h3>
+              <p>Travertin · Baignoire îlot & douche à l'italienne</p>
+            </div>
+            <span class="gallery-card-cta">360° →</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
 
   <!-- Conteneur Photo Sphere Viewer 360° -->
   <div id="psv-container" class="hidden"></div>
@@ -155,6 +238,6 @@
   <audio id="bg-music" loop preload="auto" src="./Musique%20d'entr%C3%A9e/Short%20Meditation%20Music%20-%203%20Minute%20Relaxation%2C%20Calming.mp3"></audio>
 
   <div id="capture-toast"></div>
-  <script type="module" src="./js/main.js?v=16"></script>
+  <script type="module" src="./js/main.js?v=17"></script>
 </body>
 </html>

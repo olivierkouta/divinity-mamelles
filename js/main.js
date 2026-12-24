@@ -17,6 +17,8 @@ const buildingStage = document.getElementById('building-stage');
 const introVideo = document.getElementById('intro-video');
 const introTrigger = document.getElementById('intro-trigger');
 const btnDrone = document.getElementById('btn-drone');
+const scrollCue = document.getElementById('scroll-cue');
+const sectionGallery = document.getElementById('section-gallery');
 const floorOverlays = document.getElementById('floor-overlays');
 const psvContainer = document.getElementById('psv-container');
 const transitionVideo = document.getElementById('transition-video');
@@ -60,16 +62,19 @@ function finishDroneDescent() {
   floorOverlays.classList.remove('hidden');
   floorRail.classList.remove('hidden');
   btnDrone.classList.remove('hidden');
+  scrollCue?.classList.remove('hidden');
   mode = 'exterior';
   isTransitioning = false;
 }
 
 function resetToDroneView() {
   if (mode !== 'exterior' || isTransitioning) return;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
   setHoveredFloor(null);
   floorOverlays.classList.add('hidden');
   floorRail.classList.add('hidden');
   btnDrone.classList.add('hidden');
+  scrollCue?.classList.add('hidden');
   introVideo.pause();
   introVideo.currentTime = 0;
   introVideo.classList.remove('done');
@@ -308,7 +313,7 @@ function initViewer(initialRoomId) {
 // ============================================================
 // 5. PARCOURS : FAÇADE -> APPARTEMENT 360° -> PIÈCES -> RETOUR
 // ============================================================
-async function enterFloor(floorNum, centerYPct) {
+async function enterFloor(floorNum, centerYPct, initialRoomId = 'salon') {
   if (isTransitioning) return;
   setHoveredFloor(null);
   floorTooltip.classList.remove('visible');
@@ -317,16 +322,20 @@ async function enterFloor(floorNum, centerYPct) {
   selectedFloor = floorNum;
 
   // Zoom doux vers l'étage cliqué + fondu enchaîné
-  buildingStage.style.transformOrigin = `50% ${centerYPct}%`;
-  buildingStage.style.transform = 'scale(1.65)';
-  await new Promise((r) => setTimeout(r, 260));
+  if (centerYPct !== null) {
+    buildingStage.style.transformOrigin = `50% ${centerYPct}%`;
+    buildingStage.style.transform = 'scale(1.65)';
+    await new Promise((r) => setTimeout(r, 260));
+  }
   transitionOverlay.classList.add('active');
   await new Promise((r) => setTimeout(r, 420));
 
   mode = 'interior';
-  currentRoomId = 'salon';
+  currentRoomId = initialRoomId;
+  document.body.classList.add('interior-open');
 
   exteriorView.classList.add('hidden');
+  sectionGallery?.classList.add('hidden');
   floorRail.classList.add('hidden');
   btnDrone.classList.add('hidden');
   brandLogo.classList.add('hidden');
@@ -337,30 +346,38 @@ async function enterFloor(floorNum, centerYPct) {
   roomNav.classList.remove('hidden');
   minimapWidget.classList.remove('hidden');
 
+  const startRoom = PROJECT_CONFIG.rooms[initialRoomId] || PROJECT_CONFIG.rooms.salon;
   if (!viewer) {
-    initViewer('salon');
+    initViewer(startRoom.id);
   } else {
-    const room = PROJECT_CONFIG.rooms.salon;
-    await viewer.setPanorama(room.panorama, {
-      position: { yaw: room.defaultYaw, pitch: room.defaultPitch },
+    await viewer.setPanorama(startRoom.panorama, {
+      position: { yaw: startRoom.defaultYaw, pitch: startRoom.defaultPitch },
       zoom: 0,
       transition: false,
     });
-    markersPlugin.setMarkers(buildMarkersForRoom('salon'));
+    markersPlugin.setMarkers(buildMarkersForRoom(startRoom.id));
     updateVisionCone(viewer.getPosition().yaw);
   }
 
-  updateActiveRoomUI('salon');
-  preloadAdjacent('salon');
+  updateActiveRoomUI(startRoom.id);
+  preloadAdjacent(startRoom.id);
 
   buildingStage.style.transform = 'scale(1)';
   await new Promise((r) => setTimeout(r, 120));
   transitionOverlay.classList.remove('active');
 
   const floorInfo = PROJECT_CONFIG.floors[floorNum];
-  showRoomBanner(`ÉTAGE ${floorNum} · ${floorInfo.unit} (${floorInfo.area})`, 'GRAND SALON / SÉJOUR');
+  showRoomBanner(`ÉTAGE ${floorNum} · ${floorInfo.unit} (${floorInfo.area})`, startRoom.fullName);
   isTransitioning = false;
 }
+
+// Clic sur une photo de la Galerie (Section 2) -> ouvre directement cette pièce en 360°
+document.querySelectorAll('[data-open-room]').forEach((card) => {
+  card.addEventListener('click', () => {
+    const roomId = card.dataset.openRoom || 'salon';
+    enterFloor(9, null, roomId);
+  });
+});
 
 async function goToRoom(targetRoomId, arrivalYaw = null) {
   if (isTransitioning || targetRoomId === currentRoomId || !viewer) return;
@@ -480,6 +497,7 @@ async function exitToExterior() {
   await new Promise((r) => setTimeout(r, 380));
 
   mode = 'exterior';
+  document.body.classList.remove('interior-open');
   psvContainer.classList.add('hidden');
   btnExit.classList.add('hidden');
   btnFullscreen.classList.add('hidden');
@@ -487,6 +505,7 @@ async function exitToExterior() {
   roomNav.classList.add('hidden');
   minimapWidget.classList.add('hidden');
   exteriorView.classList.remove('hidden');
+  sectionGallery?.classList.remove('hidden');
   floorRail.classList.remove('hidden');
   btnDrone.classList.remove('hidden');
   brandLogo.classList.remove('hidden');
