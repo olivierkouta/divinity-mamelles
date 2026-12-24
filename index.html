@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIVINITY · Résidence de Luxe — Les Mamelles, Dakar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Photo Sphere Viewer v5 + Markers Plugin CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.11.4/index.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.11.4/index.min.css" />
+  <link rel="stylesheet" href="./styles.css?v=15" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "@photo-sphere-viewer/core": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.11.4/index.module.js",
+        "@photo-sphere-viewer/markers-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.11.4/index.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Rideau Préloader Luxe avec ouverture en Arche 100% GPU (60/120 FPS) -->
+  <div id="loader" class="curtain-loader">
+    <div class="arch-portal" id="arch-portal">
+      <div class="arch-ring arch-ring-1"></div>
+      <div class="arch-ring arch-ring-2"></div>
+    </div>
+
+    <div class="curtain-content" id="curtain-content">
+      <div class="curtain-watermark">Dakar</div>
+      <div class="curtain-emblem">✦</div>
+
+      <div class="curtain-center">
+        <span class="curtain-side">LES MAMELLES</span>
+        <div class="curtain-brand">
+          <div class="curtain-title">DIVINITY</div>
+          <div class="curtain-script">Dakar</div>
+        </div>
+        <span class="curtain-side">SÉNÉGAL</span>
+      </div>
+
+      <div class="curtain-progress-track">
+        <div class="curtain-progress-fill"></div>
+      </div>
+
+      <div class="curtain-footer">
+        <div>DIVINITY RESIDENCE</div>
+        <span>L'ART DE VIVRE FACE À L'OCÉAN</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scène Extérieure Photoréaliste (Façade + Étages Cliquables) -->
+  <div id="exterior-view">
+    <div class="exterior-bg"></div>
+    <div id="building-stage">
+      <img src="./Face%20panoramique.webp" alt="Résidence DIVINITY — Les Mamelles, Dakar" class="building-photo" />
+      <video id="intro-video" class="intro-video" src="./Vid%C3%A9o%20facade%20.mp4" muted playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"></video>
+      <div id="intro-trigger" class="intro-building-zone" title="Cliquer pour approcher DIVINITY"></div>
+      <div id="floor-overlays" class="hidden"></div>
+    </div>
+
+    <!-- Tooltip de survol d'étage (uniquement visible sur la façade) -->
+    <div id="floor-tooltip">
+      <div class="tooltip-header">
+        <span class="tooltip-floor" id="tt-floor">Étage 7</span>
+        <span class="tooltip-badge" id="tt-badge">Disponible</span>
+      </div>
+      <div class="tooltip-title" id="tt-title">7A · Signature</div>
+      <div class="tooltip-specs">
+        <div>Surface<strong id="tt-area">205 m²</strong></div>
+        <div>Typologie<strong id="tt-rooms">3 Chambres</strong></div>
+        <div>Prix<strong id="tt-price">210 000 000 FCFA</strong></div>
+        <div>Vue<strong id="tt-view">Vue Océan</strong></div>
+      </div>
+      <div class="tooltip-cta">Cliquez pour visiter en 360° →</div>
+    </div>
+  </div>
+
+  <!-- Conteneur Photo Sphere Viewer 360° -->
+  <div id="psv-container" class="hidden"></div>
+
+  <!-- Vidéo de transition Higgsfield entre deux pièces -->
+  <video id="transition-video" class="transition-video" playsinline muted preload="auto"></video>
+
+  <!-- Voile de transition douce -->
+  <div id="transition-overlay"></div>
+
+  <!-- Bannière centrale de pièce -->
+  <div id="room-banner">
+    <div class="banner-kicker" id="banner-kicker"></div>
+    <div class="banner-title" id="banner-title"></div>
+  </div>
+
+  <!-- Barre supérieure -->
+  <header class="top-bar">
+    <div class="top-left">
+      <button id="btn-exit" class="btn-luxury hidden">← Retour Immeuble</button>
+      <div class="brand" id="brand-logo">
+        <div class="brand-title">DIVINITY</div>
+        <div class="brand-sub">Les Mamelles · Dakar</div>
+      </div>
+    </div>
+    <button id="btn-capture" class="btn-luxury hidden" title="Capturer Frame (C) · Masquer UI (H)">📸 Capturer Frame</button>
+    <div class="top-actions">
+      <a href="./plan3d.html" class="btn-luxury" style="text-decoration:none;">Plan 3D</a>
+      <button id="btn-drone" class="btn-luxury hidden" title="Revenir à la vue drone">↑ Vue Drone</button>
+      <button id="btn-fullscreen" class="btn-luxury hidden" title="Plein écran">⛶ Plein écran</button>
+      <button id="btn-sound" class="btn-sound" title="Couper / Activer la musique" aria-label="Son">
+        <svg id="icon-sound-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Rail de sélection rapide des étages (Extérieur) -->
+  <aside id="floor-rail" class="hidden">
+    <div class="floor-rail-label">Étages</div>
+  </aside>
+
+  <!-- Mini-Plan 2D Interactif (Intérieur, repliable) -->
+  <aside id="minimap-widget" class="minimap-widget hidden">
+    <div class="minimap-header">
+      <span class="minimap-title">Plan 2D · 205 m²</span>
+      <button id="btn-toggle-minimap" class="minimap-toggle" title="Replier / Ouvrir le plan">−</button>
+    </div>
+    <div class="minimap-body" id="minimap-body">
+      <div class="minimap-stage">
+        <img src="./assets/plan2d.webp" alt="Plan 2D DIVINITY 205 m²" class="minimap-img" />
+        <div id="minimap-cone" class="minimap-cone"></div>
+        <div id="minimap-pins"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Barre inférieure : Navigation rapide des 8 pièces -->
+  <footer class="bottom-bar">
+    <nav id="room-nav" class="room-nav hidden"></nav>
+  </footer>
+
+  <!-- Musique d'ambiance en boucle -->
+  <audio id="bg-music" loop preload="auto" src="./Musique%20d'entr%C3%A9e/Short%20Meditation%20Music%20-%203%20Minute%20Relaxation%2C%20Calming.mp3"></audio>
+
+  <div id="capture-toast"></div>
+  <script type="module" src="./js/main.js?v=15"></script>
+</body>
+</html>

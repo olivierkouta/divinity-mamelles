@@ -1,0 +1,1184 @@
+:root {
+  --gold: #d8b57c;
+  --gold-light: #f0d7a8;
+  --obsidian: rgba(12, 11, 10, 0.78);
+  --obsidian-solid: #0c0b0a;
+  --glass-border: rgba(216, 181, 124, 0.28);
+  --text-main: #f8f5ef;
+  --text-muted: rgba(248, 245, 239, 0.65);
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--obsidian-solid);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+}
+
+#canvas-container {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+#canvas-container:active {
+  cursor: grabbing;
+}
+
+/* Scène Extérieure Photoréaliste */
+#exterior-view {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #0c0b0a;
+}
+
+.exterior-bg {
+  position: absolute;
+  inset: -40px;
+  background-image: url("./Face%20panoramique.webp");
+  background-size: cover;
+  background-position: center;
+  filter: blur(34px) brightness(0.32) saturate(1.1);
+  transform: scale(1.08);
+  pointer-events: none;
+}
+
+#building-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  min-width: 100vw;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+  will-change: transform;
+}
+
+.building-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+/* Vidéo drone d'intro (se cale au pixel près sur Face panoramique.webp) */
+.intro-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 5;
+  cursor: pointer;
+  transition: opacity 0.45s ease;
+}
+
+.intro-video.done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Zone de sélection directement sur le building dans la vue drone */
+.intro-building-zone {
+  position: absolute;
+  left: 44.5%;
+  top: 43%;
+  width: 13.5%;
+  height: 45%;
+  z-index: 8;
+  cursor: pointer;
+  border-radius: 6px;
+  border: 2px solid transparent;
+  background: transparent;
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+}
+
+.intro-building-zone:hover {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.intro-building-zone.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#floor-overlays {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.floor-zone {
+  position: absolute;
+  left: 40.2%;
+  width: 20.0%;
+  pointer-events: auto;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  background: transparent;
+  border-radius: 3px;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.floor-zone:hover,
+.floor-zone.active {
+  background: rgba(216, 181, 124, 0.24);
+  border-color: rgba(240, 215, 168, 0.92);
+  box-shadow: 0 0 24px rgba(216, 181, 124, 0.45), inset 0 0 18px rgba(240, 215, 168, 0.22);
+}
+
+.floor-zone-tag {
+  position: absolute;
+  left: -74px;
+  top: 50%;
+  transform: translateY(-50%) translateX(6px);
+  background: rgba(12, 11, 10, 0.86);
+  border: 1px solid var(--gold);
+  color: var(--gold-light);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.floor-zone:hover .floor-zone-tag,
+.floor-zone.active .floor-zone-tag {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* Transition Overlay & Video */
+#transition-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: #0c0b0a;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#transition-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+#transition-video {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 45;
+  display: block;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  background: #0f1115;
+}
+
+#transition-video.playing {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* Top Header */
+.top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  padding: 24px 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, rgba(10, 9, 8, 0.72) 0%, rgba(10, 9, 8, 0) 100%);
+  pointer-events: none;
+}
+
+.brand {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.brand-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: var(--text-main);
+  line-height: 1;
+}
+
+.brand-sub {
+  font-size: 11px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.top-actions {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-luxury {
+  background: var(--obsidian);
+  border: 1px solid var(--glass-border);
+  color: var(--text-main);
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: all 0.25s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-luxury:hover {
+  border-color: var(--gold);
+  background: rgba(216, 181, 124, 0.18);
+  color: var(--gold-light);
+  transform: translateY(-1px);
+}
+
+.btn-luxury.primary {
+  background: linear-gradient(135deg, #d8b57c 0%, #b58d4e 100%);
+  color: #0c0b0a;
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.btn-luxury.primary:hover {
+  filter: brightness(1.1);
+  color: #0c0b0a;
+}
+
+.btn-sound {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--obsidian);
+  border: 1px solid var(--glass-border);
+  color: var(--gold-light);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: all 0.25s ease;
+}
+
+.btn-sound:hover {
+  border-color: var(--gold);
+  background: rgba(216, 181, 124, 0.2);
+  transform: translateY(-1px);
+}
+
+.btn-sound.muted {
+  color: var(--text-muted);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Exterior: Floor Hover Tooltip (fixé à gauche hors de l'immeuble) */
+#floor-tooltip {
+  position: fixed;
+  left: 36px;
+  top: 50%;
+  z-index: 25;
+  pointer-events: none;
+  background: rgba(14, 13, 11, 0.88);
+  border: 1px solid var(--gold);
+  border-radius: 14px;
+  padding: 18px 22px;
+  width: 280px;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 24px rgba(216, 181, 124, 0.15);
+  opacity: 0;
+  transform: translateY(-50%) translateX(-10px) scale(0.97);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#floor-tooltip.visible {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0) scale(1);
+}
+
+.tooltip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.tooltip-floor {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.tooltip-badge {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(74, 222, 128, 0.15);
+  color: #86efac;
+  border: 1px solid rgba(74, 222, 128, 0.3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tooltip-badge.reserved {
+  background: rgba(251, 191, 36, 0.15);
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.3);
+}
+
+.tooltip-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 10px;
+}
+
+.tooltip-specs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.tooltip-specs strong {
+  color: var(--text-main);
+  display: block;
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.tooltip-cta {
+  margin-top: 12px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Exterior: Right Floor Selector Rail */
+#floor-rail {
+  position: fixed;
+  right: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--obsidian);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  padding: 12px 8px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.floor-rail-label {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.floor-pill {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.floor-pill:hover,
+.floor-pill.active {
+  background: rgba(216, 181, 124, 0.22);
+  border-color: var(--gold);
+  color: var(--gold-light);
+  transform: scale(1.08);
+}
+
+/* Bottom Info / Controls Bar */
+.bottom-bar {
+  position: fixed;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 92vw;
+}
+
+.hint-pill {
+  background: var(--obsidian);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  white-space: nowrap;
+}
+
+.hint-pill strong {
+  color: var(--gold-light);
+  font-weight: 600;
+}
+
+/* Interior Room Switcher */
+.room-nav {
+  background: var(--obsidian);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.room-tab {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  white-space: nowrap;
+}
+
+.room-tab:hover {
+  color: var(--text-main);
+}
+
+.room-tab.active {
+  background: linear-gradient(135deg, #d8b57c 0%, #b58d4e 100%);
+  color: #0c0b0a;
+  font-weight: 600;
+}
+
+/* Center Room Welcome Banner */
+#room-banner {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 18;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+#room-banner.visible {
+  opacity: 1;
+}
+
+.banner-kicker {
+  font-size: 12px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  margin-bottom: 8px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+}
+
+.banner-title {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 5vw, 60px);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.85);
+}
+
+/* 3D Projected Hotspots in Interior */
+#hotspots-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(14, 13, 11, 0.78);
+  border: 1px solid rgba(216, 181, 124, 0.55);
+  border-radius: 999px;
+  padding: 8px 16px 8px 10px;
+  color: var(--text-main);
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.hotspot:hover {
+  transform: translate(-50%, -50%) scale(1.07);
+  background: rgba(216, 181, 124, 0.25);
+  border-color: var(--gold-light);
+}
+
+.hotspot-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--gold-light);
+  box-shadow: 0 0 0 4px rgba(216, 181, 124, 0.28);
+  animation: pulseDot 2s infinite;
+}
+
+.hotspot-text {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.hotspot-sub {
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.hotspot-label {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+@keyframes pulseDot {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(216, 181, 124, 0.35); }
+  50% { box-shadow: 0 0 0 8px rgba(216, 181, 124, 0.08); }
+}
+
+/* Rideau Préloader Luxe avec ouverture en Arche 100% GPU (60/120 FPS) */
+#loader.curtain-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: all;
+}
+
+.arch-portal {
+  position: absolute;
+  left: 50%;
+  bottom: -10vh;
+  width: 34vw;
+  min-width: 280px;
+  height: 92vh;
+  border-radius: 500px 500px 0 0;
+  background: transparent;
+  /* Le rideau plein écran est dessiné autour de l'arche par cette ombre solide */
+  box-shadow: 0 0 0 220vmax #110d0b;
+  transform: translate3d(-50%, 102vh, 0) scale(0.75);
+  transform-origin: center bottom;
+  will-change: transform;
+  z-index: 1;
+}
+
+.arch-ring {
+  position: absolute;
+  border-radius: 500px 500px 0 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.arch-ring-1 {
+  inset: -14px -14px 0 -14px;
+  border: 1.2px solid rgba(240, 215, 168, 0.65);
+  border-bottom: none;
+}
+
+.arch-ring-2 {
+  inset: -30px -30px 0 -30px;
+  border: 1px solid rgba(216, 181, 124, 0.28);
+  border-bottom: none;
+}
+
+#loader.curtain-loader.opening .arch-ring {
+  opacity: 1;
+}
+
+#loader.curtain-loader.opening .arch-portal {
+  animation: archPortalOpen 1.65s cubic-bezier(0.65, 0, 0.2, 1) forwards;
+}
+
+@keyframes archPortalOpen {
+  0% {
+    transform: translate3d(-50%, 102vh, 0) scale(0.72);
+  }
+  42% {
+    transform: translate3d(-50%, 4vh, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-50%, -18vh, 0) scale(4.6);
+  }
+}
+
+.curtain-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 46px 40px 42px;
+  transition: opacity 0.4s ease;
+}
+
+#loader.curtain-loader.text-out .curtain-content {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#loader.curtain-loader.done {
+  display: none;
+}
+
+.curtain-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-10deg);
+  font-family: 'Pinyon Script', cursive;
+  font-size: clamp(160px, 26vw, 340px);
+  color: rgba(216, 181, 124, 0.055);
+  pointer-events: none;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.curtain-emblem {
+  font-size: 20px;
+  color: var(--gold-light);
+  letter-spacing: 0.2em;
+  opacity: 0.9;
+  z-index: 2;
+}
+
+.curtain-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 5vw, 72px);
+  z-index: 2;
+  text-align: center;
+}
+
+.curtain-side {
+  font-size: 11px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(248, 245, 239, 0.72);
+  font-weight: 500;
+}
+
+.curtain-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.curtain-title {
+  font-family: var(--font-display);
+  font-size: clamp(44px, 6.5vw, 84px);
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  color: #f8f5ef;
+  line-height: 0.95;
+  padding-left: 0.24em;
+}
+
+.curtain-script {
+  font-family: 'Pinyon Script', cursive;
+  font-size: clamp(36px, 5vw, 62px);
+  color: var(--gold-light);
+  margin-top: -12px;
+  font-weight: 400;
+}
+
+.curtain-progress-track {
+  width: 1.5px;
+  height: 76px;
+  background: rgba(216, 181, 124, 0.18);
+  overflow: hidden;
+  z-index: 2;
+}
+
+.curtain-progress-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(216, 181, 124, 0.2) 0%, #f0d7a8 100%);
+  transform-origin: top center;
+  animation: curtainFill 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes curtainFill {
+  0%   { transform: scaleY(0); }
+  100% { transform: scaleY(1); }
+}
+
+.curtain-footer {
+  text-align: center;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(248, 245, 239, 0.6);
+}
+
+.curtain-footer span {
+  color: var(--gold);
+  letter-spacing: 0.22em;
+}
+
+@keyframes loadSlide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+/* ============================================================
+   PHOTO SPHERE VIEWER + HOTSPOTS PULSANTS + MINI-PLAN 2D
+   ============================================================ */
+#psv-container {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #0f1115;
+}
+
+.transition-video {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 35;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  background: #0f1115;
+}
+
+.transition-video.playing {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.top-left {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Hotspots élégants blancs/dorés avec pulsation & infobulle au survol */
+.psv-hotspot {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.psv-hotspot-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(240, 215, 168, 0.85);
+  animation: psvPulse 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.psv-hotspot-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 25%, #d8b57c 100%);
+  box-shadow: 0 0 14px rgba(216, 181, 124, 0.9);
+  transition: transform 0.2s ease;
+}
+
+.psv-hotspot:hover .psv-hotspot-dot {
+  transform: scale(1.25);
+}
+
+.psv-hotspot-tooltip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: rgba(15, 17, 21, 0.9);
+  border: 1px solid rgba(216, 181, 124, 0.65);
+  color: #f8f5ef;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  backdrop-filter: blur(12px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.psv-hotspot:hover .psv-hotspot-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@keyframes psvPulse {
+  0%   { transform: scale(0.75); opacity: 0.9; }
+  70%  { transform: scale(1.45); opacity: 0; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+
+/* Barre des 8 pièces scrollable proprement sur petit écran */
+.room-nav {
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 94vw;
+}
+.room-nav::-webkit-scrollbar { display: none; }
+
+/* Mini-Plan 2D Interactif (bas droite, repliable) */
+.minimap-widget {
+  position: fixed;
+  right: 24px;
+  bottom: 84px;
+  z-index: 22;
+  width: 280px;
+  background: rgba(15, 17, 21, 0.86);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  overflow: hidden;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  transition: width 0.25s ease;
+}
+
+.minimap-widget.collapsed {
+  width: 170px;
+}
+
+.minimap-widget.collapsed .minimap-body {
+  display: none;
+}
+
+.minimap-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.minimap-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+.minimap-toggle {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-main);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.minimap-toggle:hover {
+  border-color: var(--gold);
+  color: var(--gold-light);
+}
+
+.minimap-body {
+  padding: 10px;
+}
+
+.minimap-stage {
+  position: relative;
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.minimap-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  opacity: 0.94;
+}
+
+/* Cône de vision temps réel */
+.minimap-cone {
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from -32deg,
+    rgba(216, 181, 124, 0.55) 0deg,
+    rgba(216, 181, 124, 0.18) 64deg,
+    transparent 65deg
+  );
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(0deg);
+  transition: left 0.35s ease, top 0.35s ease;
+  z-index: 2;
+}
+
+#minimap-pins {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+.minimap-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid #fff;
+  background: rgba(15, 17, 21, 0.85);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, background 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.minimap-pin:hover {
+  transform: translate(-50%, -50%) scale(1.2);
+  background: var(--gold);
+  color: #0c0b0a;
+}
+
+.minimap-pin.active {
+  background: linear-gradient(135deg, #f0d7a8, #b58d4e);
+  color: #0c0b0a;
+  transform: translate(-50%, -50%) scale(1.22);
+  box-shadow: 0 0 0 4px rgba(216, 181, 124, 0.4);
+}
+
+@media (max-width: 768px) {
+  /* Barre supérieure compacte & sans chevauchement */
+  .top-bar {
+    padding: max(14px, env(safe-area-inset-top)) 14px 12px;
+  }
+  .brand-title { font-size: 20px; letter-spacing: 0.18em; }
+  .brand-sub { font-size: 9px; letter-spacing: 0.2em; }
+  .top-actions { gap: 6px; }
+  .btn-luxury {
+    padding: 7px 12px;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+  .btn-sound {
+    width: 34px;
+    height: 34px;
+  }
+  #btn-capture { display: none !important; }
+
+  /* Rideau en arche proportionné pour écran vertical */
+  .curtain-content {
+    padding: 42px 20px 36px;
+  }
+  .curtain-center {
+    flex-direction: column;
+    gap: 14px;
+  }
+  .curtain-title { font-size: 46px; }
+  .curtain-script { font-size: 40px; margin-top: -8px; }
+  .curtain-side { font-size: 10px; letter-spacing: 0.28em; }
+  .arch-portal {
+    width: 68vw;
+    min-width: 240px;
+    height: 78vh;
+  }
+
+  /* Rail d'étages discret à droite */
+  #floor-rail {
+    right: 10px;
+    padding: 8px 5px;
+    gap: 4px;
+  }
+  .floor-rail-label { font-size: 8px; }
+  .floor-pill {
+    width: 28px;
+    height: 28px;
+    font-size: 11px;
+  }
+
+  /* Carte d'info d'étage cadrée en bas sur mobile */
+  #floor-tooltip {
+    left: 14px;
+    right: 54px;
+    width: auto;
+    top: auto;
+    bottom: 18px;
+    padding: 14px 16px;
+    transform: translateY(8px);
+  }
+  #floor-tooltip.visible {
+    transform: translateY(0);
+  }
+
+  /* Intérieur 360° & Mini-plan 2D */
+  .minimap-widget { right: 12px; bottom: 72px; width: 210px; }
+  .bottom-bar { bottom: 16px; }
+  .room-tab { padding: 7px 12px; font-size: 11px; }
+}
+
+/* Mode Capture de Transition + Masquage UI (Touche H) */
+#capture-toast {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  background: rgba(15, 17, 21, 0.92);
+  border: 1px solid var(--gold);
+  color: var(--gold-light);
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 12px;
+  backdrop-filter: blur(12px);
+  display: none;
+}
+
+body.ui-hidden .top-bar,
+body.ui-hidden .bottom-bar,
+body.ui-hidden .minimap-widget,
+body.ui-hidden #room-banner,
+body.ui-hidden .psv-markers {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

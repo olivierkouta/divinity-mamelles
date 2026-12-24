@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIVINITY · Visite 360° Pure</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.11.4/index.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.11.4/index.min.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "@photo-sphere-viewer/core": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.11.4/index.module.js",
+        "@photo-sphere-viewer/markers-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.11.4/index.module.js"
+      }
+    }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body, #viewer {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0f1115;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    .pure-dot-wrap {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .pure-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(240, 215, 168, 0.85);
+      animation: purePulse 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    .pure-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 30%, #d8b57c 100%);
+      box-shadow: 0 0 14px rgba(216, 181, 124, 0.9);
+      transition: transform 0.2s ease;
+    }
+    .pure-dot-wrap:hover .pure-dot {
+      transform: scale(1.28);
+    }
+    @keyframes purePulse {
+      0%   { transform: scale(0.75); opacity: 0.9; }
+      70%  { transform: scale(1.45); opacity: 0; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+
+    /* Bouton discret Capture de Transition (haut centre) */
+    #btn-capture {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      background: rgba(15, 17, 21, 0.78);
+      border: 1px solid rgba(216, 181, 124, 0.45);
+      color: #f0d7a8;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: all 0.2s ease;
+    }
+    #btn-capture:hover {
+      background: rgba(216, 181, 124, 0.22);
+      border-color: #f0d7a8;
+    }
+    #capture-toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      background: rgba(15, 17, 21, 0.9);
+      border: 1px solid rgba(216, 181, 124, 0.65);
+      color: #f0d7a8;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      backdrop-filter: blur(12px);
+      display: none;
+    }
+    body.ui-hidden #btn-capture,
+    body.ui-hidden .psv-markers {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="viewer"></div>
+  <button id="btn-capture" title="Capturer Frame (Touche C) · Masquer UI (Touche H)">📸 Capturer Frame (C)</button>
+  <div id="capture-toast"></div>
+
+  <script type="module">
+    import { Viewer } from '@photo-sphere-viewer/core';
+    import { MarkersPlugin } from '@photo-sphere-viewer/markers-plugin';
+    import { PROJECT_CONFIG } from './config.js';
+
+    let currentRoomId = 'salon';
+    let isTransitioning = false;
+    const preloaded = new Set();
+    const btnCapture = document.getElementById('btn-capture');
+    const toastEl = document.getElementById('capture-toast');
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.style.display = 'block';
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { toastEl.style.display = 'none'; }, 2400);
+    }
+
+    function preloadAdjacent(roomId) {
+      const room = PROJECT_CONFIG.rooms[roomId];
+      if (!room) return;
+      room.hotspots.forEach((hs) => {
+        const target = PROJECT_CONFIG.rooms[hs.target];
+        if (target && !preloaded.has(target.panorama)) {
+          preloaded.add(target.panorama);
+          const img = new Image();
+          img.src = target.panorama;
+        }
+      });
+    }
+
+    function getMarkers(roomId) {
+      const room = PROJECT_CONFIG.rooms[roomId];
+      return room.hotspots.map((hs, i) => ({
+        id: `m-${roomId}-${i}`,
+        position: { yaw: hs.yaw, pitch: hs.pitch },
+        html: `<div class="pure-dot-wrap"><span class="pure-ring"></span><span class="pure-dot"></span></div>`,
+        anchor: 'center center',
+        data: { target: hs.target },
+      }));
+    }
+
+    const startRoom = PROJECT_CONFIG.rooms[currentRoomId];
+    const viewer = new Viewer({
+      container: document.getElementById('viewer'),
+      panorama: startRoom.panorama,
+      defaultYaw: startRoom.defaultYaw,
+      defaultPitch: startRoom.defaultPitch,
+      defaultZoomLvl: 28,
+      minFov: 40,
+      maxFov: 105,
+      fisheye: false,
+      moveInertia: 0.88,
+      mousewheel: true,
+      navbar: false,
+      rendererParameters: { preserveDrawingBuffer: true },
+      plugins: [[MarkersPlugin, { markers: getMarkers(currentRoomId) }]],
+    });
+
+    const markers = viewer.getPlugin(MarkersPlugin);
+
+    markers.addEventListener('select-marker', async ({ marker }) => {
+      const targetId = marker.data?.target;
+      if (!targetId || isTransitioning || targetId === currentRoomId) return;
+      isTransitioning = true;
+      currentRoomId = targetId;
+      const room = PROJECT_CONFIG.rooms[targetId];
+      markers.clearMarkers();
+
+      await viewer.setPanorama(room.panorama, {
+        position: { yaw: room.defaultYaw, pitch: room.defaultPitch },
+        zoom: 28,
+        transition: { speed: 650, rotation: true, effect: 'fade' },
+      });
+
+      markers.setMarkers(getMarkers(targetId));
+      preloadAdjacent(targetId);
+      isTransitioning = false;
+    });
+
+    viewer.addEventListener('ready', () => preloadAdjacent(currentRoomId), { once: true });
+
+    // --- Mode Capture de Transition (Bouton + Touche C) & Masquer UI (Touche H) ---
+    async function captureTransitionFrame() {
+      const wasHidden = document.body.classList.contains('ui-hidden');
+      document.body.classList.add('ui-hidden');
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+      const pos = viewer.getPosition();
+      const yaw = Number(((pos.yaw * 180) / Math.PI).toFixed(1));
+      const pitch = Number(((pos.pitch * 180) / Math.PI).toFixed(1));
+      const fov = Number((viewer.renderer?.camera?.fov ?? 75).toFixed(1));
+
+      const meta = { scene: currentRoomId, yaw, pitch, fov };
+      const jsonStr = JSON.stringify(meta);
+
+      // Capture propre du canvas WebGL
+      const canvas = document.querySelector('#viewer canvas');
+      if (canvas) {
+        viewer.needsUpdate();
+        await new Promise((r) => requestAnimationFrame(r));
+        const dataUrl = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = `${currentRoomId}_yaw${yaw}_pitch${pitch}_fov${fov}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      console.log('[DIVINITY Capture Frame]', jsonStr, meta);
+      navigator.clipboard?.writeText(jsonStr).catch(() => {});
+
+      if (!wasHidden) document.body.classList.remove('ui-hidden');
+      showToast(`📸 Frame capturée & JSON copié : ${currentRoomId} (${yaw}°, ${pitch}°, FOV ${fov}°)`);
+    }
+
+    btnCapture.addEventListener('click', captureTransitionFrame);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      const key = e.key.toLowerCase();
+      if (key === 'c') {
+        captureTransitionFrame();
+      } else if (key === 'h') {
+        document.body.classList.toggle('ui-hidden');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIVINITY · Plan 3D Interactif (205 m²)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --gold: #d8b57c;
+      --gold-light: #f0d7a8;
+      --obsidian: rgba(12, 11, 10, 0.84);
+      --border: rgba(216, 181, 124, 0.3);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0c0b0a;
+      color: #f8f5ef;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow: hidden;
+    }
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
+    }
+    .hud-top {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      padding: 20px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+      background: linear-gradient(180deg, rgba(12,11,10,0.75) 0%, transparent 100%);
+    }
+    .brand { pointer-events: auto; }
+    .brand h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px;
+      letter-spacing: 0.2em;
+      font-weight: 600;
+    }
+    .brand p {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .actions {
+      pointer-events: auto;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: var(--obsidian);
+      border: 1px solid var(--border);
+      color: #f8f5ef;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .btn:hover {
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, #d8b57c, #b58d4e);
+      color: #0c0b0a;
+      border-color: transparent;
+      font-weight: 600;
+    }
+    .cam-panel {
+      position: fixed;
+      left: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      background: var(--obsidian);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      width: 248px;
+      min-width: 155px;
+      max-width: 380px;
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cam-resize-edge {
+      position: absolute;
+      top: 10px;
+      bottom: 10px;
+      width: 10px;
+      cursor: ew-resize;
+      z-index: 15;
+    }
+    .cam-resize-edge.left   { left: -4px; }
+    .cam-resize-edge.right  { right: -4px; }
+    .cam-resize-edge.bottom {
+      top: auto;
+      left: 10px;
+      right: 10px;
+      bottom: -4px;
+      width: auto;
+      height: 10px;
+      cursor: ns-resize;
+    }
+    .cam-panel.collapsed {
+      width: auto;
+      padding: 10px 14px;
+    }
+    .cam-panel.collapsed #cam-list {
+      display: none;
+    }
+    .cam-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: grab;
+      user-select: none;
+    }
+    .cam-panel-header:active {
+      cursor: grabbing;
+    }
+    .cam-panel-title {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      padding-left: 2px;
+      white-space: nowrap;
+    }
+    .cam-toggle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06);
+      color: #f8f5ef;
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .cam-toggle:hover {
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+    #cam-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+      overflow-y: auto;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    .cam-btn {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #f8f5ef;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s ease;
+    }
+    .cam-btn:hover, .cam-btn.active {
+      border-color: var(--gold);
+      background: rgba(216,181,124,0.18);
+      color: var(--gold-light);
+    }
+    .cam-badge {
+      font-size: 10px;
+      color: var(--gold);
+      opacity: 0.85;
+    }
+    #status-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--obsidian);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 12px;
+      z-index: 20;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <header class="hud-top">
+    <div class="brand">
+      <h1>DIVINITY · PLAN 3D</h1>
+      <p>Appartement 3 Chambres · 205 m² · 8 Caméras 360°</p>
+    </div>
+    <div class="actions">
+      <button id="btn-ceiling" class="btn">Plafond : OFF</button>
+      <button id="btn-orbit-view" class="btn">Vue Maquette 3D</button>
+      <button id="btn-export-all" class="btn primary">Exporter les 8 photos 360° (2:1)</button>
+      <a href="./index.html" class="btn">← Retour Immeuble</a>
+    </div>
+  </header>
+
+  <aside class="cam-panel" id="cam-panel">
+    <div class="cam-resize-edge left" id="resize-left" title="Glisser pour redimensionner"></div>
+    <div class="cam-resize-edge right" id="resize-right" title="Glisser pour redimensionner"></div>
+    <div class="cam-resize-edge bottom" id="resize-bottom" title="Glisser pour redimensionner en hauteur"></div>
+    <div class="cam-panel-header">
+      <div class="cam-panel-title">8 Points Caméra 360°</div>
+      <button id="btn-toggle-cams" class="cam-toggle" title="Réduire / Ouvrir">−</button>
+    </div>
+    <div id="cam-list"></div>
+  </aside>
+
+  <div id="status-toast"></div>
+
+  <script>
+    const camPanel = document.getElementById('cam-panel');
+    const camHeader = camPanel.querySelector('.cam-panel-header');
+    const btnToggleCams = document.getElementById('btn-toggle-cams');
+
+    btnToggleCams.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const collapsed = camPanel.classList.toggle('collapsed');
+      btnToggleCams.textContent = collapsed ? '+' : '−';
+    });
+
+    // Double-clic sur l'en-tête : bascule gauche <-> droite
+    let onRightSide = false;
+    camHeader.addEventListener('dblclick', (e) => {
+      if (e.target === btnToggleCams) return;
+      onRightSide = !onRightSide;
+      camPanel.style.top = '50%';
+      camPanel.style.transform = 'translateY(-50%)';
+      if (onRightSide) {
+        camPanel.style.left = 'auto';
+        camPanel.style.right = '24px';
+      } else {
+        camPanel.style.right = 'auto';
+        camPanel.style.left = '24px';
+      }
+    });
+
+    // Glisser-déposer libre depuis l'en-tête
+    let dragging = false;
+    let offsetX = 0, offsetY = 0;
+
+    camHeader.addEventListener('pointerdown', (e) => {
+      if (e.target === btnToggleCams) return;
+      dragging = true;
+      const rect = camPanel.getBoundingClientRect();
+      camPanel.style.transform = 'none';
+      camPanel.style.right = 'auto';
+      camPanel.style.left = `${rect.left}px`;
+      camPanel.style.top = `${rect.top}px`;
+      offsetX = e.clientX - rect.left;
+      offsetY = e.clientY - rect.top;
+      camHeader.setPointerCapture(e.pointerId);
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const x = Math.max(8, Math.min(window.innerWidth - camPanel.offsetWidth - 8, e.clientX - offsetX));
+      const y = Math.max(8, Math.min(window.innerHeight - camPanel.offsetHeight - 8, e.clientY - offsetY));
+      camPanel.style.left = `${x}px`;
+      camPanel.style.top = `${y}px`;
+    });
+
+    window.addEventListener('pointerup', () => {
+      dragging = false;
+      resizingSide = null;
+    });
+
+    // Redimensionnement libre depuis le bord gauche, droit ou bas
+    let resizingSide = null;
+    let startX = 0, startY = 0, startWidth = 0, startHeight = 0, startLeft = 0;
+
+    function beginResize(side, e) {
+      e.stopPropagation();
+      resizingSide = side;
+      const rect = camPanel.getBoundingClientRect();
+      camPanel.style.transform = 'none';
+      camPanel.style.right = 'auto';
+      camPanel.style.left = `${rect.left}px`;
+      camPanel.style.top = `${rect.top}px`;
+      startX = e.clientX;
+      startY = e.clientY;
+      startWidth = rect.width;
+      startHeight = rect.height;
+      startLeft = rect.left;
+    }
+
+    document.getElementById('resize-left').addEventListener('pointerdown', (e) => beginResize('left', e));
+    document.getElementById('resize-right').addEventListener('pointerdown', (e) => beginResize('right', e));
+    document.getElementById('resize-bottom').addEventListener('pointerdown', (e) => beginResize('bottom', e));
+
+    window.addEventListener('pointermove', (e) => {
+      if (!resizingSide) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (resizingSide === 'right') {
+        const newW = Math.max(155, Math.min(380, startWidth + dx));
+        camPanel.style.width = `${newW}px`;
+      } else if (resizingSide === 'left') {
+        const newW = Math.max(155, Math.min(380, startWidth - dx));
+        const deltaW = startWidth - newW;
+        camPanel.style.width = `${newW}px`;
+        camPanel.style.left = `${startLeft + deltaW}px`;
+      } else if (resizingSide === 'bottom') {
+        const newH = Math.max(96, Math.min(window.innerHeight * 0.85, startHeight + dy));
+        camPanel.style.height = `${newH}px`;
+      }
+    });
+  </script>
+  <script type="module" src="./js/plan3d.js"></script>
+</body>
+</html>
