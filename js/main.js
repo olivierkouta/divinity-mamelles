@@ -265,9 +265,9 @@ function initViewer(initialRoomId) {
     panorama: room.panorama,
     defaultYaw: room.defaultYaw,
     defaultPitch: room.defaultPitch,
-    defaultZoomLvl: 28, // Grand-angle spacieux
+    defaultZoomLvl: 0, // Grand-angle bien dézoomé (vue spacieuse)
     minFov: 40,
-    maxFov: 105,
+    maxFov: 110,
     fisheye: false,
     moveInertia: 0.88,
     mousewheel: true,
@@ -343,7 +343,7 @@ async function enterFloor(floorNum, centerYPct) {
     const room = PROJECT_CONFIG.rooms.salon;
     await viewer.setPanorama(room.panorama, {
       position: { yaw: room.defaultYaw, pitch: room.defaultPitch },
-      zoom: 28,
+      zoom: 0,
       transition: false,
     });
     markersPlugin.setMarkers(buildMarkersForRoom('salon'));
@@ -384,7 +384,7 @@ async function goToRoom(targetRoomId, arrivalYaw = null) {
       await viewer.animate({
         yaw: tr.startYaw,
         pitch: tr.startPitch,
-        zoom: 28,
+        zoom: 0,
         speed: 450,
       });
 
@@ -417,7 +417,7 @@ async function goToRoom(targetRoomId, arrivalYaw = null) {
       updateActiveRoomUI(targetRoomId);
       const panoLoadPromise = viewer.setPanorama(room.panorama, {
         position: { yaw: tr.endYaw, pitch: tr.endPitch },
-        zoom: 28,
+        zoom: 0,
         transition: false,
       });
 
@@ -442,7 +442,7 @@ async function goToRoom(targetRoomId, arrivalYaw = null) {
       updateActiveRoomUI(targetRoomId);
       await viewer.setPanorama(room.panorama, {
         position: { yaw: room.defaultYaw, pitch: room.defaultPitch },
-        zoom: 28,
+        zoom: 0,
         transition: { speed: 650, rotation: true, effect: 'fade' },
       });
     } finally {
@@ -455,7 +455,7 @@ async function goToRoom(targetRoomId, arrivalYaw = null) {
     // Fallback fluide natif Photo Sphere Viewer : avance droit devant (sans demi-tour)
     await viewer.setPanorama(room.panorama, {
       position: { yaw: targetYaw, pitch: room.defaultPitch },
-      zoom: 28,
+      zoom: 0,
       transition: {
         speed: 650,
         rotation: false,

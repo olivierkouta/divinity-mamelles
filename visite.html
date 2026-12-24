@@ -155,9 +155,9 @@
       panorama: startRoom.panorama,
       defaultYaw: startRoom.defaultYaw,
       defaultPitch: startRoom.defaultPitch,
-      defaultZoomLvl: 28,
+      defaultZoomLvl: 0,
       minFov: 40,
-      maxFov: 105,
+      maxFov: 110,
       fisheye: false,
       moveInertia: 0.88,
       mousewheel: true,
@@ -178,7 +178,7 @@
 
       await viewer.setPanorama(room.panorama, {
         position: { yaw: room.defaultYaw, pitch: room.defaultPitch },
-        zoom: 28,
+        zoom: 0,
         transition: { speed: 650, rotation: true, effect: 'fade' },
       });
 
