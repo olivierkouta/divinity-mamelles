@@ -11,7 +11,7 @@
   <!-- Photo Sphere Viewer v5 + Markers Plugin CSS -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.11.4/index.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.11.4/index.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=16" />
+  <link rel="stylesheet" href="./styles.css?v=17" />
 
   <script type="importmap">
     {
@@ -137,30 +137,56 @@
             <span class="gallery-card-cta">360° →</span>
           </div>
         </article>
+      </div>
+    </div>
+  </section>
 
-        <article class="gallery-card" data-open-room="suite_parentale">
-          <img src="./assets/gallery/suite.png" alt="Suite Parentale DIVINITY" loading="lazy" />
-          <div class="gallery-card-overlay">
-            <div>
-              <span class="gallery-card-num">04</span>
-              <h3>Suite Parentale</h3>
-              <p>Dressing sur mesure · Balcon privé vue mer</p>
-            </div>
-            <span class="gallery-card-cta">360° →</span>
-          </div>
-        </article>
+  <!-- ============================================================
+       SECTION 3 : ARCHITECTURE & VOLUMES (PLAN 2D À GAUCHE · 3D À DROITE)
+       ============================================================ -->
+  <section id="section-plans" class="plans-section">
+    <div class="plans-inner">
+      <div class="gallery-header">
+        <div class="gallery-kicker">ARCHITECTURE & VOLUMES · 205 M²</div>
+        <h2 class="gallery-title">Plan 2D & Maquette 3D</h2>
+        <p class="gallery-desc">
+          Comparez la distribution exacte des pièces sur le plan d'architecte à gauche et manipulez les volumes en temps réel sur la maquette 3D à droite.
+        </p>
+      </div>
 
-        <article class="gallery-card" data-open-room="sdb_master">
-          <img src="./assets/gallery/sdb.png" alt="Salle de Bain Master DIVINITY" loading="lazy" />
-          <div class="gallery-card-overlay">
-            <div>
-              <span class="gallery-card-num">05</span>
-              <h3>Salle de Bain Master</h3>
-              <p>Travertin · Baignoire îlot & douche à l'italienne</p>
-            </div>
-            <span class="gallery-card-cta">360° →</span>
+      <div class="plans-split">
+        <!-- Colonne Gauche : Plan 2D + Fiche & CTA -->
+        <div class="plan-card">
+          <div class="plan-card-head">
+            <span class="plan-card-badge">PLAN D'AMÉNAGEMENT · 2D</span>
+            <span class="plan-card-tag">Étage 9 · Disponible</span>
           </div>
-        </article>
+          <div class="plan-2d-frame">
+            <img src="./assets/plan2d.webp" alt="Plan 2D Appartement 9A — 205 m²" loading="lazy" />
+          </div>
+          <div class="plan-specs-row">
+            <div><span>Surface</span><strong>205 m²</strong></div>
+            <div><span>Typologie</span><strong>3 Chambres</strong></div>
+            <div><span>Prix</span><strong>265M FCFA</strong></div>
+          </div>
+          <button class="btn-luxury primary plan-cta-btn" data-open-room="salon">
+            Lancer la Visite 360° →
+          </button>
+        </div>
+
+        <!-- Colonne Droite : Maquette 3D Interactive -->
+        <div class="plan-card plan-card-3d">
+          <div class="plan-card-head">
+            <span class="plan-card-badge">MAQUETTE INTERACTIVE · 3D</span>
+            <a href="./plan3d.html" class="plan-fullscreen-link">Plein écran ↗</a>
+          </div>
+          <div class="plan-3d-frame">
+            <iframe src="./plan3d.html?embed=1" title="Maquette 3D Interactive DIVINITY 205 m²" loading="lazy"></iframe>
+          </div>
+          <div class="plan-3d-hint">
+            Glissez pour tourner la maquette · Molette pour zoomer
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -238,6 +264,6 @@
   <audio id="bg-music" loop preload="auto" src="./Musique%20d'entr%C3%A9e/Short%20Meditation%20Music%20-%203%20Minute%20Relaxation%2C%20Calming.mp3"></audio>
 
   <div id="capture-toast"></div>
-  <script type="module" src="./js/main.js?v=17"></script>
+  <script type="module" src="./js/main.js?v=18"></script>
 </body>
 </html>

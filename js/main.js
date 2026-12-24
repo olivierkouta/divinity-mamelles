@@ -19,6 +19,7 @@ const introTrigger = document.getElementById('intro-trigger');
 const btnDrone = document.getElementById('btn-drone');
 const scrollCue = document.getElementById('scroll-cue');
 const sectionGallery = document.getElementById('section-gallery');
+const sectionPlans = document.getElementById('section-plans');
 const floorOverlays = document.getElementById('floor-overlays');
 const psvContainer = document.getElementById('psv-container');
 const transitionVideo = document.getElementById('transition-video');
@@ -336,6 +337,7 @@ async function enterFloor(floorNum, centerYPct, initialRoomId = 'salon') {
 
   exteriorView.classList.add('hidden');
   sectionGallery?.classList.add('hidden');
+  sectionPlans?.classList.add('hidden');
   floorRail.classList.add('hidden');
   btnDrone.classList.add('hidden');
   brandLogo.classList.add('hidden');
@@ -506,6 +508,7 @@ async function exitToExterior() {
   minimapWidget.classList.add('hidden');
   exteriorView.classList.remove('hidden');
   sectionGallery?.classList.remove('hidden');
+  sectionPlans?.classList.remove('hidden');
   floorRail.classList.remove('hidden');
   btnDrone.classList.remove('hidden');
   brandLogo.classList.remove('hidden');

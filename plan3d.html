@@ -250,6 +250,12 @@
   <div id="status-toast"></div>
 
   <script>
+    // Mode intégré (dans Section 3) : masque l'en-tête et le panneau caméras pour une vue maquette épurée
+    if (new URLSearchParams(window.location.search).get('embed') === '1') {
+      document.querySelector('.hud-top')?.style.setProperty('display', 'none');
+      document.getElementById('cam-panel')?.style.setProperty('display', 'none');
+    }
+
     const camPanel = document.getElementById('cam-panel');
     const camHeader = camPanel.querySelector('.cam-panel-header');
     const btnToggleCams = document.getElementById('btn-toggle-cams');

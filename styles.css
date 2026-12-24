@@ -1370,3 +1370,150 @@ body.ui-hidden .psv-markers {
   .gallery-card-overlay { padding: 18px; }
   .gallery-card-overlay h3 { font-size: 22px; }
 }
+
+/* ============================================================
+   SECTION 3 : PLAN 2D (GAUCHE) + MAQUETTE 3D (DROITE)
+   ============================================================ */
+.plans-section {
+  position: relative;
+  z-index: 10;
+  background: #0c0b0a;
+  padding: 96px 6vw 120px;
+  border-top: 1px solid rgba(216, 181, 124, 0.16);
+}
+
+.plans-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+}
+
+.plans-split {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 28px;
+  align-items: stretch;
+}
+
+.plan-card {
+  background: rgba(20, 17, 15, 0.85);
+  border: 1px solid rgba(216, 181, 124, 0.24);
+  border-radius: 18px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.plan-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.plan-card-badge {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.plan-card-tag {
+  font-size: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(74, 222, 128, 0.14);
+  color: #86efac;
+  border: 1px solid rgba(74, 222, 128, 0.3);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.plan-fullscreen-link {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(216, 181, 124, 0.4);
+  padding-bottom: 2px;
+}
+
+.plan-fullscreen-link:hover {
+  color: #fff;
+  border-color: #fff;
+}
+
+.plan-2d-frame {
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.plan-2d-frame img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.plan-specs-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.plan-specs-row span {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.plan-specs-row strong {
+  display: block;
+  font-size: 16px;
+  color: var(--text-main);
+  margin-top: 4px;
+}
+
+.plan-cta-btn {
+  width: 100%;
+  justify-content: center;
+  padding: 13px 20px;
+}
+
+.plan-3d-frame {
+  flex: 1;
+  min-height: 460px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(216, 181, 124, 0.22);
+  background: #16181c;
+}
+
+.plan-3d-frame iframe {
+  width: 100%;
+  height: 100%;
+  min-height: 460px;
+  border: none;
+  display: block;
+}
+
+.plan-3d-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  letter-spacing: 0.06em;
+}
+
+@media (max-width: 960px) {
+  .plans-section { padding: 72px 18px 90px; }
+  .plans-split { grid-template-columns: 1fr; }
+  .plan-3d-frame, .plan-3d-frame iframe { min-height: 360px; }
+}
